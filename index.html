@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskFlow Pro - Revolutionary Task Management</title>
-    <link rel="manifest" href="/qingdan-plus/manifest.json">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#667eea">
+    <title>EasySave 简存 Simpan Senang</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="logo-192.png">
     <style>
         * {
             margin: 0;
@@ -623,311 +625,237 @@
         .language-option:hover {
             background: var(--light);
         }
+    
+        /* No backdrop-filter or transform here: they would stop the bottom bar staying fixed to the screen. */
+        .app-container { padding-bottom: 96px; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; background: #f8fafc; }
+        .bottom-nav { z-index: 300; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+        .floating-ai-btn { z-index: 310; }
+        .quick-action.active { background: var(--primary); color: #fff; }
+        .quick-action.active .quick-action-label { color: #fff; }
+        .quick-action, .option-chip, .nav-item, .language-option, .stat-card { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+        .task-actions { display: flex; gap: 6px; margin-left: auto; }
+        .task-btn { border: none; background: var(--light); border-radius: 10px; width: 36px; height: 36px; font-size: 16px; cursor: pointer; }
+        .task-btn:active { transform: scale(.94); }
+        .task-edit { width: 100%; font-size: 16px; padding: 6px 8px; border: 2px solid var(--primary); border-radius: 8px; }
+        .empty { text-align: center; color: #64748b; padding: 28px 16px; font-size: 15px; }
+        .view { display: none; } .view.active { display: block; }
+        .notes-area { width: 100%; min-height: 46vh; border: 2px solid #e2e8f0; border-radius: 16px; padding: 14px; font-size: 16px; font-family: inherit; resize: vertical; background: #fff; }
+        .notes-area:focus { outline: none; border-color: var(--primary); }
+        .hint { color: #64748b; font-size: 13px; margin: 8px 2px 0; }
+        .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+        .set-row b { font-size: 15px; color: var(--dark); } .set-row span { font-size: 13px; color: #64748b; display: block; margin-top: 2px; }
+        .set-btn { border: none; background: var(--primary); color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .set-btn.danger { background: var(--danger); } .set-btn.ghost { background: var(--light); color: var(--dark); }
+        .language-option.active { background: var(--primary); color: #fff; }
+        .link-btn { background: none; border: none; color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px; }
+        .modal-text { color: #334155; font-size: 15px; line-height: 1.55; margin-bottom: 14px; }
+        .modal-text a { color: var(--primary); }
+        .floating-ai-btn { bottom: 96px; animation: none; }
     </style>
 </head>
 <body>
     <div class="app-container">
-        <!-- Header -->
         <div class="header">
             <div class="header-top">
-                <div class="app-title">
-                    <span>🚀 TaskFlow Pro</span>
-                    <span class="ai-badge">AI Powered</span>
-                </div>
+                <div class="app-title"><span>📝 EasySave</span></div>
                 <div class="header-actions">
-                    <button class="icon-btn" onclick="toggleLanguage()">🌐</button>
-                    <button class="icon-btn" onclick="showFeatures()">✨</button>
-                    <button class="icon-btn">👤</button>
+                    <button class="icon-btn" id="langBtn" type="button" aria-label="Language">🌐</button>
+                    <button class="icon-btn" id="aboutBtn" type="button" aria-label="About">ℹ️</button>
                 </div>
             </div>
-            
             <div class="stats-row">
-                <div class="stat-card">
-                    <div class="stat-number">12</div>
-                    <div class="stat-label">Today</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">89%</div>
-                    <div class="stat-label">Complete</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">3</div>
-                    <div class="stat-label">Urgent</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">🔥5</div>
-                    <div class="stat-label">Streak</div>
-                </div>
+                <div class="stat-card" data-filter="open"><div class="stat-number" id="stOpen">0</div><div class="stat-label" data-i="stOpen">To do</div></div>
+                <div class="stat-card" data-filter="done"><div class="stat-number" id="stDone">0%</div><div class="stat-label" data-i="stDone">Complete</div></div>
+                <div class="stat-card" data-filter="urgent"><div class="stat-number" id="stUrgent">0</div><div class="stat-label" data-i="stUrgent">Urgent</div></div>
+                <div class="stat-card" data-filter="today"><div class="stat-number" id="stToday">0</div><div class="stat-label" data-i="stToday">Today</div></div>
             </div>
         </div>
 
-        <!-- Language Selector -->
         <div class="language-selector" id="languageSelector">
-            <div class="language-option">🇺🇸 English</div>
-            <div class="language-option">🇪🇸 Español</div>
-            <div class="language-option">🇫🇷 Français</div>
-            <div class="language-option">🇩🇪 Deutsch</div>
-            <div class="language-option">🇨🇳 中文</div>
-            <div class="language-option">🇯🇵 日本語</div>
-            <div class="language-option">🇰🇷 한국어</div>
-            <div class="language-option">🇮🇳 हिंदी</div>
-            <div class="language-option">🇸🇦 العربية</div>
+            <div class="language-option" data-lang="en">🇬🇧 English</div>
+            <div class="language-option" data-lang="zh">🇨🇳 中文</div>
+            <div class="language-option" data-lang="ms">🇲🇾 Bahasa Melayu</div>
         </div>
 
-        <!-- AI Suggestion -->
-        <div class="ai-suggestion">
-            <div class="ai-suggestion-header">
-                <span>🤖</span>
-                <span>AI Insight</span>
+        <!-- Tasks view -->
+        <div class="view active" id="viewTasks">
+            <div class="quick-actions" id="filters">
+                <div class="quick-action active" data-filter="open"><div class="quick-action-icon">📋</div><div class="quick-action-label" data-i="fOpen">To do</div></div>
+                <div class="quick-action" data-filter="today"><div class="quick-action-icon">📅</div><div class="quick-action-label" data-i="fToday">Today</div></div>
+                <div class="quick-action" data-filter="urgent"><div class="quick-action-icon">⚡</div><div class="quick-action-label" data-i="fUrgent">Urgent</div></div>
+                <div class="quick-action" data-filter="done"><div class="quick-action-icon">✅</div><div class="quick-action-label" data-i="fDone">Done</div></div>
+                <div class="quick-action" data-filter="all"><div class="quick-action-icon">🗂️</div><div class="quick-action-label" data-i="fAll">All</div></div>
             </div>
-            <div class="ai-suggestion-text">
-                Based on your productivity patterns, I suggest tackling "Project Proposal" first while your energy is high. You typically perform best on creative tasks before 2 PM.
-            </div>
-        </div>
 
-        <!-- Quick Actions -->
-        <div class="quick-actions">
-            <div class="quick-action">
-                <div class="quick-action-icon">🎯</div>
-                <div class="quick-action-label">Focus Mode</div>
-            </div>
-            <div class="quick-action">
-                <div class="quick-action-icon">📊</div>
-                <div class="quick-action-label">Analytics</div>
-            </div>
-            <div class="quick-action">
-                <div class="quick-action-icon">🏷️</div>
-                <div class="quick-action-label">Tags</div>
-            </div>
-            <div class="quick-action">
-                <div class="quick-action-icon">📅</div>
-                <div class="quick-action-label">Calendar</div>
-            </div>
-            <div class="quick-action">
-                <div class="quick-action-icon">👥</div>
-                <div class="quick-action-label">Teams</div>
-            </div>
-        </div>
-
-        <!-- Task Input -->
-        <div class="task-input-container">
-            <div class="task-input-wrapper">
-                <input type="text" class="task-input" placeholder="What needs to be done?" id="taskInput">
-                <button class="add-btn" onclick="addTask()">Add</button>
-            </div>
-            <div class="input-options">
-                <div class="option-chip">📅 Today</div>
-                <div class="option-chip">⚡ High Priority</div>
-                <div class="option-chip">🤖 AI Suggest</div>
-                <div class="option-chip">⏰ Set Reminder</div>
-                <div class="option-chip">🏷️ Add Tags</div>
-            </div>
-        </div>
-
-        <!-- Tasks Container -->
-        <div class="tasks-container">
-            <!-- Today's Tasks -->
-            <div class="section-header">
-                <span class="section-title">Today's Focus</span>
-                <span class="section-count">5 tasks</span>
-            </div>
-            
-            <div class="task-card">
-                <div class="task-priority high"></div>
-                <div class="task-content">
-                    <div class="task-checkbox" onclick="toggleTask(this)"></div>
-                    <div class="task-details">
-                        <div class="task-title">Complete project proposal</div>
-                        <div class="task-meta">
-                            <span class="task-tag">📅 Due in 2 hours</span>
-                            <span class="task-tag">🏢 Work</span>
-                            <span class="task-tag ai-generated">🤖 AI Priority</span>
-                        </div>
-                    </div>
+            <div class="task-input-container">
+                <div class="task-input-wrapper">
+                    <input type="text" class="task-input" id="taskInput" maxlength="200" autocomplete="off" enterkeyhint="done">
+                    <button class="add-btn" id="addBtn" type="button" data-i="add">Add</button>
+                </div>
+                <div class="input-options" id="opts">
+                    <div class="option-chip" data-opt="today" data-i="oToday">📅 Due today</div>
+                    <div class="option-chip" data-opt="high" data-i="oHigh">⚡ High priority</div>
+                    <div class="option-chip" data-tag="work" data-i="tWork">💼 Work</div>
+                    <div class="option-chip" data-tag="home" data-i="tHome">🏠 Home</div>
+                    <div class="option-chip" data-tag="shop" data-i="tShop">🛒 Shopping</div>
                 </div>
             </div>
 
-            <div class="task-card">
-                <div class="task-priority medium"></div>
-                <div class="task-content">
-                    <div class="task-checkbox" onclick="toggleTask(this)"></div>
-                    <div class="task-details">
-                        <div class="task-title">Team meeting preparation</div>
-                        <div class="task-meta">
-                            <span class="task-tag">⏰ 3:00 PM</span>
-                            <span class="task-tag">👥 Team</span>
-                        </div>
-                    </div>
+            <div class="tasks-container">
+                <div class="section-header">
+                    <span class="section-title" id="listTitle">To do</span>
+                    <span><button class="link-btn" id="clearDone" type="button" data-i="clearDone" hidden>Clear done</button> <span class="section-count" id="listCount">0</span></span>
                 </div>
-            </div>
-
-            <div class="task-card completed">
-                <div class="task-priority low"></div>
-                <div class="task-content">
-                    <div class="task-checkbox" onclick="toggleTask(this)"></div>
-                    <div class="task-details">
-                        <div class="task-title">Review morning emails</div>
-                        <div class="task-meta">
-                            <span class="task-tag">✅ Completed</span>
-                            <span class="task-tag">📧 Communication</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Smart Suggestions -->
-            <div class="section-header">
-                <span class="section-title">🤖 AI Recommendations</span>
-                <span class="section-count">3 suggestions</span>
-            </div>
-
-            <div class="task-card">
-                <div class="task-priority low"></div>
-                <div class="task-content">
-                    <div class="task-checkbox" onclick="toggleTask(this)"></div>
-                    <div class="task-details">
-                        <div class="task-title">Take a 15-minute break</div>
-                        <div class="task-meta">
-                            <span class="task-tag ai-generated">🤖 Wellness</span>
-                            <span class="task-tag">💆 Self-care</span>
-                            <span class="task-tag">⏰ Now</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="task-card">
-                <div class="task-priority medium"></div>
-                <div class="task-content">
-                    <div class="task-checkbox" onclick="toggleTask(this)"></div>
-                    <div class="task-details">
-                        <div class="task-title">Prepare for tomorrow's presentation</div>
-                        <div class="task-meta">
-                            <span class="task-tag ai-generated">🤖 Predicted</span>
-                            <span class="task-tag">📊 Important</span>
-                        </div>
-                    </div>
-                </div>
+                <div id="taskList"></div>
             </div>
         </div>
 
-        <!-- Bottom Navigation -->
-        <div class="bottom-nav">
-            <div class="nav-item active">
-                <div class="nav-icon">🏠</div>
-                <div class="nav-label">Home</div>
-            </div>
-            <div class="nav-item">
-                <div class="nav-icon">📋</div>
-                <div class="nav-label">Lists</div>
-            </div>
-            <div class="nav-item">
-                <div class="nav-icon">📈</div>
-                <div class="nav-label">Insights</div>
-            </div>
-            <div class="nav-item">
-                <div class="nav-icon">🎯</div>
-                <div class="nav-label">Goals</div>
-            </div>
-            <div class="nav-item">
-                <div class="nav-icon">⚙️</div>
-                <div class="nav-label">Settings</div>
+        <!-- Notes view -->
+        <div class="view" id="viewNotes">
+            <div class="tasks-container">
+                <div class="section-header"><span class="section-title" data-i="notesTitle">Notes</span><span class="section-count" id="notesCount">0</span></div>
+                <textarea class="notes-area" id="notes" maxlength="20000"></textarea>
+                <p class="hint" data-i="notesHint">Saved automatically on this device.</p>
             </div>
         </div>
 
-        <!-- Floating AI Button -->
-        <div class="floating-ai-btn" onclick="showAIAssistant()">
-            <span>✨</span>
+        <!-- Settings view -->
+        <div class="view" id="viewSettings">
+            <div class="tasks-container">
+                <div class="section-header"><span class="section-title" data-i="setTitle">Settings</span></div>
+                <div class="set-row"><div><b data-i="setLang">Language</b><span id="setLangNow"></span></div><button class="set-btn ghost" id="setLangBtn" type="button" data-i="change">Change</button></div>
+                <div class="set-row"><div><b data-i="setClearDone">Clear finished tasks</b><span data-i="setClearDoneSub">Removes every task marked done.</span></div><button class="set-btn ghost" id="setClearDone" type="button" data-i="clear">Clear</button></div>
+                <div class="set-row"><div><b data-i="setWipe">Delete all my data</b><span data-i="setWipeSub">Removes all tasks and notes from this device.</span></div><button class="set-btn danger" id="setWipe" type="button" data-i="delete">Delete</button></div>
+                <div class="set-row" id="adPrivRow" hidden><div><b data-i="setAds">Ad privacy choices</b><span data-i="setAdsSub">Change your ad consent.</span></div><button class="set-btn ghost" id="adPrivBtn" type="button" data-i="open">Open</button></div>
+                <div class="set-row"><div><b data-i="setPrivacy">Privacy policy</b><span data-i="setPrivacySub">How this app handles data.</span></div><a class="set-btn ghost" href="privacy.html" data-i="open" style="text-decoration:none">Open</a></div>
+                <p class="hint">EasySave 简存 Simpan Senang · v1.1.0 · moneyisjesus</p>
+            </div>
         </div>
 
-        <!-- Features Modal -->
-        <div class="modal" id="featuresModal">
+        <div class="bottom-nav" id="nav">
+            <div class="nav-item active" data-view="viewTasks"><div class="nav-icon">✅</div><div class="nav-label" data-i="navTasks">Tasks</div></div>
+            <div class="nav-item" data-view="viewNotes"><div class="nav-icon">🗒️</div><div class="nav-label" data-i="navNotes">Notes</div></div>
+            <div class="nav-item" data-view="viewSettings"><div class="nav-icon">⚙️</div><div class="nav-label" data-i="navSettings">Settings</div></div>
+        </div>
+
+        <div class="floating-ai-btn" id="fab" role="button" aria-label="New task"><span>＋</span></div>
+
+        <div class="modal" id="aboutModal">
             <div class="modal-content">
-                <div class="modal-header">🚀 Revolutionary Features</div>
-                <ul class="feature-list">
-                    <li class="feature-item">
-                        <span class="feature-icon">🤖</span>
-                        <div class="feature-text">
-                            <div class="feature-title">AI Task Prediction</div>
-                            <div class="feature-desc">Learns your patterns and suggests tasks before you think of them</div>
-                        </div>
-                    </li>
-                    <li class="feature-item">
-                        <span class="feature-icon">🌐</span>
-                        <div class="feature-text">
-                            <div class="feature-title">Universal Language Support</div>
-                            <div class="feature-desc">Works seamlessly in 100+ languages with real-time translation</div>
-                        </div>
-                    </li>
-                    <li class="feature-item">
-                        <span class="feature-icon">🧠</span>
-                        <div class="feature-text">
-                            <div class="feature-title">Smart Scheduling</div>
-                            <div class="feature-desc">Automatically arranges tasks based on your energy levels</div>
-                        </div>
-                    </li>
-                    <li class="feature-item">
-                        <span class="feature-icon">🎯</span>
-                        <div class="feature-text">
-                            <div class="feature-title">Focus Mode</div>
-                            <div class="feature-desc">Blocks distractions and optimizes your productivity</div>
-                        </div>
-                    </li>
-                    <li class="feature-item">
-                        <span class="feature-icon">📊</span>
-                        <div class="feature-text">
-                            <div class="feature-title">Advanced Analytics</div>
-                            <div class="feature-desc">Deep insights into your productivity patterns</div>
-                        </div>
-                    </li>
-                    <li class="feature-item">
-                        <span class="feature-icon">🏆</span>
-                        <div class="feature-text">
-                            <div class="feature-title">Gamification</div>
-                            <div class="feature-desc">Earn rewards and compete with friends</div>
-                        </div>
-                    </li>
-                    <li class="feature-item">
-                        <span class="feature-icon">🔄</span>
-                        <div class="feature-text">
-                            <div class="feature-title">Smart Sync</div>
-                            <div class="feature-desc">Seamless sync across all devices with offline support</div>
-                        </div>
-                    </li>
-                </ul>
-                <button class="add-btn" style="width: 100%;" onclick="closeModal()">Amazing! Let's Start</button>
+                <div class="modal-header">📝 EasySave</div>
+                <p class="modal-text" data-i="about1">A simple to-do list and notepad. Add tasks, mark them done, and keep quick notes.</p>
+                <p class="modal-text" data-i="about2">Everything you write stays on this device. There are no accounts and nothing is uploaded.</p>
+                <p class="modal-text"><a href="privacy.html" data-i="setPrivacy">Privacy policy</a></p>
+                <button class="add-btn" style="width: 100%;" id="aboutClose" type="button" data-i="close">Close</button>
             </div>
         </div>
     </div>
 
     <script>
-        // App state
-        let tasks = [];
-        let currentLanguage = 'en';
-        
-        // Toggle task completion
-        function toggleTask(checkbox) {
-            const taskCard = checkbox.closest('.task-card');
-            taskCard.classList.toggle('completed');
-            
-            // Haptic feedback simulation
-            if (navigator.vibrate) {
-                navigator.vibrate(50);
-            }
-            
-            // Update stats
-            updateStats();
-        }
-        
-        // Add new task
-        function addTask() {
-            const input = document.getElementById('taskInput');
-            const taskText = input.value.trim();
-            
-            if (taskText) {
-                // AI-powered task analysis would happen here
-                const newTask = {
-                    id: Date.now(),
-                    title: taskText,
-                    priority: analyzePriority(taskText),
-                    tags: extractTags(taskText),
+    (function(){
+    'use strict';
+    var T = {
+      en:{stOpen:'To do',stDone:'Complete',stUrgent:'Urgent',stToday:'Today',fOpen:'To do',fToday:'Today',fUrgent:'Urgent',fDone:'Done',fAll:'All',add:'Add',ph:'What needs to be done?',oToday:'📅 Due today',oHigh:'⚡ High priority',tWork:'💼 Work',tHome:'🏠 Home',tShop:'🛒 Shopping',clearDone:'Clear done',notesTitle:'Notes',notesHint:'Saved automatically on this device.',notesPh:'Write anything here…',setTitle:'Settings',setLang:'Language',change:'Change',setClearDone:'Clear finished tasks',setClearDoneSub:'Removes every task marked done.',clear:'Clear',setWipe:'Delete all my data',setWipeSub:'Removes all tasks and notes from this device.',delete:'Delete',confirm:'Tap again to confirm',setAds:'Ad privacy choices',setAdsSub:'Change your ad consent.',open:'Open',setPrivacy:'Privacy policy',setPrivacySub:'How this app handles data.',navTasks:'Tasks',navNotes:'Notes',navSettings:'Settings',about1:'A simple to-do list and notepad. Add tasks, mark them done, and keep quick notes.',about2:'Everything you write stays on this device. There are no accounts and nothing is uploaded.',close:'Close',emptyOpen:'Nothing to do. Add your first task above.',emptyToday:'Nothing due today.',emptyUrgent:'No urgent tasks.',emptyDone:'No finished tasks yet.',emptyAll:'No tasks yet. Add your first task above.',dueToday:'📅 Today',overdue:'📅 Overdue',high:'⚡ High',tasks:'tasks',chars:'characters',langName:'English'},
+      zh:{stOpen:'待办',stDone:'完成率',stUrgent:'紧急',stToday:'今天',fOpen:'待办',fToday:'今天',fUrgent:'紧急',fDone:'已完成',fAll:'全部',add:'添加',ph:'要做什么？',oToday:'📅 今天到期',oHigh:'⚡ 高优先级',tWork:'💼 工作',tHome:'🏠 家里',tShop:'🛒 购物',clearDone:'清除已完成',notesTitle:'笔记',notesHint:'自动保存在本机。',notesPh:'在这里随手记…',setTitle:'设置',setLang:'语言',change:'更改',setClearDone:'清除已完成的任务',setClearDoneSub:'删除所有标记为完成的任务。',clear:'清除',setWipe:'删除我的全部数据',setWipeSub:'从本机删除所有任务和笔记。',delete:'删除',confirm:'再点一次确认',setAds:'广告隐私选项',setAdsSub:'更改广告同意设置。',open:'打开',setPrivacy:'隐私政策',setPrivacySub:'本应用如何处理数据。',navTasks:'任务',navNotes:'笔记',navSettings:'设置',about1:'简单的待办清单和记事本。添加任务、标记完成、随手记笔记。',about2:'你写的内容只保存在本机。无需账号，不会上传。',close:'关闭',emptyOpen:'没有待办事项。在上方添加第一个任务。',emptyToday:'今天没有到期的任务。',emptyUrgent:'没有紧急任务。',emptyDone:'还没有完成的任务。',emptyAll:'还没有任务。在上方添加第一个任务。',dueToday:'📅 今天',overdue:'📅 已过期',high:'⚡ 高',tasks:'个任务',chars:'字',langName:'中文'},
+      ms:{stOpen:'Belum siap',stDone:'Selesai',stUrgent:'Segera',stToday:'Hari ini',fOpen:'Belum siap',fToday:'Hari ini',fUrgent:'Segera',fDone:'Siap',fAll:'Semua',add:'Tambah',ph:'Apa yang perlu dibuat?',oToday:'📅 Hari ini',oHigh:'⚡ Keutamaan tinggi',tWork:'💼 Kerja',tHome:'🏠 Rumah',tShop:'🛒 Beli-belah',clearDone:'Buang yang siap',notesTitle:'Nota',notesHint:'Disimpan secara automatik pada peranti ini.',notesPh:'Tulis apa sahaja di sini…',setTitle:'Tetapan',setLang:'Bahasa',change:'Tukar',setClearDone:'Buang tugasan yang siap',setClearDoneSub:'Membuang semua tugasan yang ditanda siap.',clear:'Buang',setWipe:'Padam semua data saya',setWipeSub:'Membuang semua tugasan dan nota daripada peranti ini.',delete:'Padam',confirm:'Ketik sekali lagi untuk sahkan',setAds:'Pilihan privasi iklan',setAdsSub:'Tukar persetujuan iklan anda.',open:'Buka',setPrivacy:'Dasar privasi',setPrivacySub:'Cara aplikasi ini mengendalikan data.',navTasks:'Tugasan',navNotes:'Nota',navSettings:'Tetapan',about1:'Senarai tugasan dan buku nota yang ringkas. Tambah tugasan, tanda siap dan simpan nota.',about2:'Semua yang anda tulis kekal pada peranti ini. Tiada akaun dan tiada apa-apa dimuat naik.',close:'Tutup',emptyOpen:'Tiada tugasan. Tambah tugasan pertama di atas.',emptyToday:'Tiada tugasan untuk hari ini.',emptyUrgent:'Tiada tugasan segera.',emptyDone:'Belum ada tugasan yang siap.',emptyAll:'Belum ada tugasan. Tambah tugasan pertama di atas.',dueToday:'📅 Hari ini',overdue:'📅 Lewat',high:'⚡ Tinggi',tasks:'tugasan',chars:'aksara',langName:'Bahasa Melayu'}
+    };
+    var store = { get:function(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }, set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del:function(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+    var K_TASKS='es_tasks', K_NOTES='es_notes', K_LANG='es_lang';
+    var $=function(id){ return document.getElementById(id); };
+    var tasks=[]; try{ tasks=JSON.parse(store.get(K_TASKS,'[]'))||[]; }catch(e){ tasks=[]; }
+    var nav=(navigator.language||'en').toLowerCase();
+    var lang=store.get(K_LANG, nav.indexOf('zh')===0?'zh':(nav.indexOf('ms')===0?'ms':'en')); if(!T[lang]) lang='en';
+    var filter='open', opt={today:false,high:false,tag:''}, editing=null;
+    function t(k){ return T[lang][k]||T.en[k]||k; }
+    function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+    function save(){ store.set(K_TASKS, JSON.stringify(tasks)); }
+    function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function match(x){ var td=today(); if(filter==='open') return !x.done; if(filter==='done') return x.done; if(filter==='urgent') return !x.done&&x.high; if(filter==='today') return !x.done&&x.due&&x.due<=td; return true; }
+    var TAGS={work:'tWork',home:'tHome',shop:'tShop'};
+    function render(){
+      var td=today(), open=tasks.filter(function(x){return !x.done;}).length, done=tasks.length-open;
+      $('stOpen').textContent=open; $('stDone').textContent=(tasks.length?Math.round(done/tasks.length*100):0)+'%';
+      $('stUrgent').textContent=tasks.filter(function(x){return !x.done&&x.high;}).length;
+      $('stToday').textContent=tasks.filter(function(x){return !x.done&&x.due&&x.due<=td;}).length;
+      var list=tasks.filter(match); list.sort(function(a,b){ return (a.done-b.done)||((b.high?1:0)-(a.high?1:0))||(b.id-a.id); });
+      $('listTitle').textContent=t({open:'fOpen',today:'fToday',urgent:'fUrgent',done:'fDone',all:'fAll'}[filter]);
+      $('listCount').textContent=list.length+' '+t('tasks');
+      $('clearDone').hidden=!(done>0&&(filter==='done'||filter==='all'));
+      var h='';
+      list.forEach(function(x){
+        var meta='';
+        if(x.due&&!x.done) meta+='<span class="task-tag">'+(x.due<td?t('overdue'):t('dueToday'))+'</span>';
+        if(x.high) meta+='<span class="task-tag">'+t('high')+'</span>';
+        if(x.tag&&TAGS[x.tag]) meta+='<span class="task-tag">'+t(TAGS[x.tag])+'</span>';
+        var title = editing===x.id ? '<input class="task-edit" data-edit="'+x.id+'" maxlength="200" value="'+esc(x.title)+'">' : '<div class="task-title">'+esc(x.title)+'</div>';
+        h+='<div class="task-card'+(x.done?' completed':'')+'" data-id="'+x.id+'"><div class="task-priority '+(x.high?'high':(x.due?'medium':'low'))+'"></div><div class="task-content"><div class="task-checkbox" data-act="toggle" role="checkbox" aria-checked="'+(x.done?'true':'false')+'"></div><div class="task-details">'+title+(meta?'<div class="task-meta">'+meta+'</div>':'')+'</div><div class="task-actions"><button class="task-btn" type="button" data-act="edit" aria-label="Edit">'+(editing===x.id?'💾':'✏️')+'</button><button class="task-btn" type="button" data-act="del" aria-label="Delete">🗑️</button></div></div></div>';
+      });
+      $('taskList').innerHTML = h || '<div class="empty">'+t({open:'emptyOpen',today:'emptyToday',urgent:'emptyUrgent',done:'emptyDone',all:'emptyAll'}[filter])+'</div>';
+      [].forEach.call(document.querySelectorAll('#filters .quick-action'),function(el){ el.classList.toggle('active', el.getAttribute('data-filter')===filter); });
+      var ed=document.querySelector('.task-edit'); if(ed){ ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); }
+    }
+    function applyLang(){
+      document.documentElement.lang = lang==='zh'?'zh-CN':lang;
+      [].forEach.call(document.querySelectorAll('[data-i]'),function(el){ el.textContent=t(el.getAttribute('data-i')); });
+      $('taskInput').placeholder=t('ph'); $('notes').placeholder=t('notesPh'); $('setLangNow').textContent=t('langName');
+      [].forEach.call(document.querySelectorAll('.language-option'),function(el){ el.classList.toggle('active', el.getAttribute('data-lang')===lang); });
+      resetConfirms(); notesCount(); render();
+    }
+    function addTask(){
+      var inp=$('taskInput'), v=inp.value.trim(); if(!v){ inp.focus(); return; }
+      tasks.push({id:Date.now(), title:v, done:false, high:opt.high, due:opt.today?today():'', tag:opt.tag});
+      save(); inp.value=''; opt={today:false,high:false,tag:''};
+      [].forEach.call(document.querySelectorAll('#opts .option-chip'),function(el){ el.classList.remove('active'); });
+      if(filter==='done'||(filter==='urgent')||(filter==='today')) filter='open';
+      render();
+    }
+    function commitEdit(){ if(editing===null) return; var el=document.querySelector('.task-edit'), x=tasks.filter(function(y){return y.id===editing;})[0]; if(el&&x){ var v=el.value.trim(); if(v) x.title=v; save(); } editing=null; }
+    $('addBtn').addEventListener('click', addTask);
+    $('taskInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addTask(); } });
+    $('opts').addEventListener('click', function(e){ var c=e.target.closest('.option-chip'); if(!c) return; var o=c.getAttribute('data-opt'), g=c.getAttribute('data-tag');
+      if(o){ opt[o]=!opt[o]; c.classList.toggle('active',opt[o]); }
+      else if(g){ opt.tag = opt.tag===g ? '' : g; [].forEach.call(document.querySelectorAll('#opts [data-tag]'),function(el){ el.classList.toggle('active', el.getAttribute('data-tag')===opt.tag); }); } });
+    function setFilter(f){ commitEdit(); filter=f; showView('viewTasks'); render(); }
+    $('filters').addEventListener('click', function(e){ var q=e.target.closest('.quick-action'); if(q) setFilter(q.getAttribute('data-filter')); });
+    [].forEach.call(document.querySelectorAll('.stat-card'),function(el){ el.addEventListener('click', function(){ setFilter(el.getAttribute('data-filter')); }); });
+    $('taskList').addEventListener('click', function(e){
+      var a=e.target.closest('[data-act]'); if(!a) return; var card=a.closest('.task-card'), id=Number(card.getAttribute('data-id')), x=tasks.filter(function(y){return y.id===id;})[0]; if(!x) return;
+      var act=a.getAttribute('data-act');
+      if(act==='toggle'){ commitEdit(); x.done=!x.done; if(navigator.vibrate){ try{ navigator.vibrate(30); }catch(_){} } }
+      else if(act==='del'){ editing=null; tasks=tasks.filter(function(y){return y.id!==id;}); }
+      else if(act==='edit'){ if(editing===id){ commitEdit(); } else { commitEdit(); editing=id; } }
+      save(); render();
+    });
+    $('taskList').addEventListener('keydown', function(e){ if(e.key==='Enter'&&e.target.classList.contains('task-edit')){ e.preventDefault(); commitEdit(); render(); } });
+    function clearDone(){ commitEdit(); tasks=tasks.filter(function(x){return !x.done;}); save(); render(); }
+    $('clearDone').addEventListener('click', clearDone);
+    function showView(id){ [].forEach.call(document.querySelectorAll('.view'),function(v){ v.classList.toggle('active', v.id===id); }); [].forEach.call(document.querySelectorAll('#nav .nav-item'),function(n){ n.classList.toggle('active', n.getAttribute('data-view')===id); }); $('fab').style.display = id==='viewTasks' ? '' : 'none'; $('languageSelector').classList.remove('active'); resetConfirms(); }
+    $('nav').addEventListener('click', function(e){ var n=e.target.closest('.nav-item'); if(n){ commitEdit(); showView(n.getAttribute('data-view')); render(); window.scrollTo(0,0); } });
+    $('fab').addEventListener('click', function(){ showView('viewTasks'); window.scrollTo(0,0); $('taskInput').focus(); });
+    function toggleLang(){ $('languageSelector').classList.toggle('active'); window.scrollTo(0,0); }
+    $('langBtn').addEventListener('click', toggleLang); $('setLangBtn').addEventListener('click', toggleLang);
+    $('languageSelector').addEventListener('click', function(e){ var o=e.target.closest('.language-option'); if(!o) return; lang=o.getAttribute('data-lang'); store.set(K_LANG,lang); $('languageSelector').classList.remove('active'); applyLang(); });
+    $('aboutBtn').addEventListener('click', function(){ $('aboutModal').classList.add('active'); });
+    $('aboutClose').addEventListener('click', function(){ $('aboutModal').classList.remove('active'); });
+    $('aboutModal').addEventListener('click', function(e){ if(e.target===$('aboutModal')) $('aboutModal').classList.remove('active'); });
+    var notes=$('notes'); notes.value=store.get(K_NOTES,'');
+    function notesCount(){ $('notesCount').textContent=notes.value.length+' '+t('chars'); }
+    notes.addEventListener('input', function(){ store.set(K_NOTES, notes.value); notesCount(); });
+    // Two-tap confirm for the destructive settings buttons (no pop-up dialogs).
+    var armed=null;
+    function resetConfirms(){ armed=null; $('setClearDone').textContent=t('clear'); $('setWipe').textContent=t('delete'); }
+    function twoTap(btn, key, fn){ btn.addEventListener('click', function(){ if(armed===key){ fn(); resetConfirms(); } else { resetConfirms(); armed=key; btn.textContent=t('confirm'); } }); }
+    twoTap($('setClearDone'),'cd',clearDone);
+    twoTap($('setWipe'),'wipe',function(){ tasks=[]; save(); notes.value=''; store.del(K_NOTES); notesCount(); render(); });
+    // Ads (Android app only): the app supplies window.RHAds.
+    var ads=window.RHAds||null;
+    window.rhAdState=function(){ var need=false; try{ need=!!(ads&&ads.privacyOptionsRequired()); }catch(e){} $('adPrivRow').hidden=!need; };
+    window.rhAdDone=function(){};
+    $('adPrivBtn').addEventListener('click', function(){ try{ if(ads) ads.showPrivacyOptions(); }catch(e){} });
+    window.rhAdState();
+    applyLang();
+    if('serviceWorker' in navigator && location.hostname.indexOf('github.io')>=0){ navigator.serviceWorker.register('service-worker.js').catch(function(){}); }
+    })();
+    </script>
+</body>
+</html>

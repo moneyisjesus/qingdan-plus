@@ -1,2 +1,3 @@
 # EasySave 简存 Simpan Senang
-一个简洁优雅的中文待办清单应用
+
+A simple to-do list and notepad. Web files for the Android app `io.github.moneyisjesus.twa`.

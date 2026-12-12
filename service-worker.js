@@ -1,11 +1,12 @@
 // Minimal offline cache
-const CACHE = "qingdan-plus-v2";
+const CACHE = "easysave-v3";
 const ASSETS = [
   "/qingdan-plus/",
   "/qingdan-plus/index.html",
   "/qingdan-plus/manifest.json",
   "/qingdan-plus/logo-192.png",
-  "/qingdan-plus/logo-512.png"
+  "/qingdan-plus/logo-512.png",
+  "/qingdan-plus/privacy.html"
 ];
 
 self.addEventListener("install", (e) => {
@@ -23,7 +24,12 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET") return;
   e.respondWith(
-    caches.match(e.request).then(r => r || fetch(e.request))
+    fetch(e.request).then(r => {
+      const copy = r.clone();
+      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+      return r;
+    }).catch(() => caches.match(e.request))
   );
 });
